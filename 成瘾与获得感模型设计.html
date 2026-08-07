@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>极光战机 · 成瘾与获得感模型设计</title>
+<style>
+  :root{
+    --bg:#0a0e1f; --card:#121834; --card2:#0f1529; --line:#24305e;
+    --gold:#ffd76a; --cyan:#5ef; --purple:#c08cff; --green:#6ef7b0; --red:#ff6a7a; --txt:#dfe8ff; --dim:#8fa2dd;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;padding:0 0 80px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  /* 头部 */
+  .hero{background:linear-gradient(160deg,#101a3f 0%,#0a0e1f 70%);border-bottom:1px solid var(--line);padding:52px 0 40px;text-align:center}
+  .hero .tag{display:inline-block;font-size:13px;letter-spacing:.35em;color:var(--cyan);border:1px solid rgba(94,238,255,.35);border-radius:99px;padding:4px 18px;margin-bottom:16px}
+  .hero h1{font-size:36px;letter-spacing:.12em;color:#fff;text-shadow:0 0 30px rgba(94,238,255,.45)}
+  .hero .sub{color:var(--dim);margin-top:10px;font-size:15px}
+  .hero .meta{color:#5b6aa8;font-size:12px;margin-top:18px;letter-spacing:.08em}
+  /* 章节 */
+  section{margin-top:44px}
+  h2{font-size:22px;color:var(--gold);letter-spacing:.1em;display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  h2::before{content:"";width:6px;height:24px;background:linear-gradient(180deg,var(--gold),#ff9d4d);border-radius:3px;display:inline-block}
+  h3{font-size:16px;color:var(--cyan);margin:20px 0 10px}
+  p{color:var(--txt);margin-bottom:12px}
+  .dim{color:var(--dim);font-size:14px}
+  /* 卡片 */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;transition:transform .15s,border-color .15s}
+  .card:hover{transform:translateY(-3px);border-color:var(--purple)}
+  .card .num{font-size:28px;font-weight:800;color:var(--gold)}
+  .card .name{font-weight:700;color:#fff;margin:6px 0 8px}
+  .card p{font-size:13px;color:var(--dim);line-height:1.6}
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:13.5px;background:var(--card);border-radius:12px;overflow:hidden}
+  th{background:#1a2345;color:var(--gold);text-align:left;padding:10px 12px;font-size:13px;letter-spacing:.05em}
+  td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:rgba(192,140,255,.05)}
+  td.p0{color:var(--red);font-weight:700}
+  td.p1{color:var(--gold);font-weight:700}
+  td.p2{color:var(--green);font-weight:700}
+  /* 机制块 */
+  .mech{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--purple);border-radius:0 12px 12px 0;padding:16px 20px;margin:14px 0}
+  .mech .t{font-weight:700;color:#fff;font-size:15px}
+  .mech .t b{color:var(--purple)}
+  .mech ul{margin:8px 0 0 18px;color:var(--dim);font-size:13.5px}
+  .mech ul li{margin:4px 0}
+  .mech .tag{display:inline-block;font-size:11px;border-radius:99px;padding:1px 10px;margin-left:8px;vertical-align:2px}
+  .tag.t0{background:rgba(255,106,122,.15);color:var(--red);border:1px solid rgba(255,106,122,.4)}
+  .tag.t1{background:rgba(255,215,106,.12);color:var(--gold);border:1px solid rgba(255,215,106,.4)}
+  .tag.t2{background:rgba(110,247,176,.12);color:var(--green);border:1px solid rgba(110,247,176,.4)}
+  /* 节奏曲线 */
+  .rhythm{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}
+  .rhythm svg{width:100%;height:auto}
+  /* 护栏 */
+  .guard{background:rgba(110,247,176,.05);border:1px solid rgba(110,247,176,.35);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .guard h3{color:var(--green);margin-top:0}
+  .guard li{color:var(--dim);font-size:13.5px;margin:6px 0}
+  /* 路径 */
+  .roadmap{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .step{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .step .ph{color:var(--purple);font-weight:700;font-size:13px;letter-spacing:.2em}
+  .step .tt{font-weight:700;color:#fff;margin:4px 0 6px}
+  .step p{font-size:12.5px;color:var(--dim)}
+  .footer{margin-top:50px;text-align:center;color:#5b6aa8;font-size:12px;letter-spacing:.1em;border-top:1px solid var(--line);padding-top:24px}
+  blockquote{border-left:3px solid var(--cyan);background:rgba(94,238,255,.06);padding:10px 16px;margin:14px 0;color:var(--dim);font-size:14px;border-radius:0 8px 8px 0}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="tag">GAME DESIGN · ENGAGEMENT MODEL</div>
+  <h1>成瘾与获得感模型</h1>
+  <div class="sub">极光战机 · 从"好玩"到"放不下"的机制设计蓝图</div>
+  <div class="meta">设计版本 v1.0 ｜ 2026-08-06 ｜ 基线：备份点1（v041，134/134 测试通过）</div>
+</div>
+
+<div class="wrap">
+
+<!-- ================= 一、设计总纲 ================= -->
+<section>
+  <h2>一、设计总纲：四驱成瘾引擎</h2>
+  <p>成瘾不是"让玩家停不下来"，而是让玩家<strong>每一局都带着一个"再打一下"的理由离开</strong>。经典的"上瘾环"（Trigger → Action → Variable Reward → Investment）在 STG 里的落点是四个心理驱动，本模型把这四驱作为设计检视的骨架：</p>
+  <div class="cards">
+    <div class="card"><div class="num">①</div><div class="name">可变奖励（Variable Reward）</div><p>斯金纳箱原理：奖励的不确定性最抓人。掉落何时来、是什么、给多少——越不可预测越上头，但必须有保底兜住挫败。</p></div>
+    <div class="card"><div class="num">②</div><div class="name">心流节奏（Flow Loop）</div><p>挑战与技能平衡：难度贴着玩家水平走（动态补偿已有雏形），紧张-释放交替，让人进入"忘了时间"的状态。</p></div>
+    <div class="card"><div class="num">③</div><div class="name">目标梯度（Goal Gradient）</div><p>人越接近目标越用力。进度条、血条、里程碑把大目标切成可见的小台阶，每迈一步都有即时反馈。</p></div>
+    <div class="card"><div class="num">④</div><div class="name">损失锚点（Loss Aversion）</div><p>失去比得到更痛。连击断了、护盾碎了、眼看快通关被打死——痛感驱动"再来一局"的执念，也是排行榜与记录的钩子。</p></div>
+  </div>
+  <blockquote>设计原则：四驱缺一不可——只有可变奖励会变"赌场"、只有心流会"疲劳"、只有目标会"线性"、只有损失会"沮丧"。本模型的目标是让四驱形成闭环：<strong>目标给你方向 → 心流给你状态 → 奖励给你甜头 → 损失给你执念</strong>。</blockquote>
+</section>
+
+<!-- ================= 二、现状盘点 ================= -->
+<section>
+  <h2>二、极光战机现状盘点：四驱各自已有什么</h2>
+  <p>基于 v041（备份点1）真实代码盘点，把已有机制归位到四个驱动，明确"地基已打好"与"还缺什么"：</p>
+  <table>
+    <tr><th style="width:110px">驱动</th><th>已有机制（v041）</th><th>强度</th><th>缺口</th></tr>
+    <tr><td><b style="color:var(--gold)">可变奖励</b></td><td>每 10 杀必掉 W/U + 8% 随机掉率；W 携带随机数字 1-6（满级后必掉随机弹种号）；掉落的数字球按弹种染色（v039 颜色可预读）</td><td style="color:var(--green)">★★★☆☆</td><td>奖励池只有"武器/升级/护盾/炸弹/生命"，缺"稀有瞬间"（金光传说级掉落）；掉落时机不可控（10 杀固定 → 反而可预判，减弱惊喜）</td></tr>
+    <tr><td><b style="color:var(--gold)">心流节奏</b></td><td>关卡难度曲线（L1 30%→L8 100%）；火力补偿（满级敌血 ×2.05，v033）；8 关独立 BGM 制造氛围切换；每关 3 杂兵波 + BOSS 的标准 4 段结构</td><td style="color:var(--green)">★★★☆☆</td><td>难度"渐变"但缺"波次内张力曲线"（同波内强度恒定，没有波峰）；BOSS 战前后无喘息/蓄力设计</td></tr>
+    <tr><td><b style="color:var(--gold)">目标梯度</b></td><td>顶部 8 关进度条；BOSS 血条（v031 关卡递增曲线）；连击 combo 多倍积分；弹种 Lv1-9 成长（全弹种同步）</td><td style="color:var(--green)">★★☆☆☆</td><td>关卡内没有"本波还剩几个"的计数；单局目标只剩"过关"，缺局内小任务（无 30 秒倒计时挑战等）；最高分只有数字，没有"差多少破纪录"的梯度提示</td></tr>
+    <tr><td><b style="color:var(--gold)">损失锚点</b></td><td>护盾三层化（v024，受击破盾有粒子反馈）；炸弹清屏（上限 9）；连击断连惩罚；死亡结算界面</td><td style="color:var(--green)">★☆☆☆☆</td><td>最强损失锚点缺失：<strong>单局结束时没有"新纪录/差 X 分破纪录"的钩子</strong>；无"快死了给个翻盘机会"（近死边缘的紧张瞬间）；无跨局损失（评分/称号/连胜）</td></tr>
+  </table>
+  <p class="dim">结论：四个驱动里"目标梯度"和"损失锚点"最弱——这恰好是"获得感"的两个支柱。可变奖励有地基但缺"稀有性"；心流有曲线但缺"波峰"。模型的主攻方向已明确。</p>
+</section>
+
+<!-- ================= 三、落地机制包 ================= -->
+<section>
+  <h2>三、落地机制包（按优先级 P0/P1/P2）</h2>
+  <p>每项都标注：<span class="tag t0">P0 核心</span> <span class="tag t1">P1 增强</span> <span class="tag t2">P2 进阶</span>，并给出改动量、原理和<b>回退边界</b>（动哪些文件、是否影响备份点1）。</p>
+
+  <div class="mech"><span class="t"><b>M1 · 稀有掉落“金光瞬间”</b><span class="tag t0">P0 核心</span></span>
+    <ul>
+      <li><b>机制</b>：掉落新增"金色传说"稀有度（约 2% 概率）：金色大光柱 + 音效 + 全屏闪光，吃到获得【弹种二连升 / 护盾满层 / 随机炸弹+1】三选一的豪华奖励；保底机制——每关至少 1 次（关内击杀计数触发）。</li>
+      <li><b>原理</b>：可变奖励的"惊喜峰值"。固定 10 杀必掉可预判 → 惊喜感打折；加入小概率大奖励制造"瞳孔放大瞬间"，配保底防赌场化。</li>
+      <li><b>改动</b>：Pickups 掉落分支 + 特效 + 音效；<b>回退边界</b>：只动 <code>index.html</code> 的 Pickups/Enemies.kill 段，不影响其余文件。</li>
+    </ul>
+  </div>
+
+  <div class="mech"><span class="t"><b>M2 · 局内任务三连钩</b><span class="tag t0">P0 核心</span></span>
+    <ul>
+      <li><b>机制</b>：每关开战前弹"本关任务"（三选一随机）：如【X 秒内清完第 1 波 +500】【全程不破盾 +800】【单弹种击杀 ≥30 +600】；完成即时结算弹字 + 得分；HUD 角标显示任务进度。</li>
+      <li><b>原理</b>：目标梯度的"局内小台阶"——把"过关"这个大目标切成 3 个 1-2 分钟的小目标，每关都有明确的小成就，获得感密度×3。</li>
+      <li><b>改动</b>：Game 加 mission 状态 + 判定；<b>回退边界</b>：只动 <code>index.html</code>。</li>
+    </ul>
+  </div>
+
+  <div class="mech"><span class="t"><b>M3 · 近死翻盘瞬间</b><span class="tag t0">P0 核心</span></span>
+    <ul>
+      <li><b>机制</b>：血量降至 1 且仍有护盾时触发"绝境时刻"：屏幕红边脉动 + 心跳音效 + 2.5 秒内击杀敌人掉落率 ×3（鼓励绝地反击）；成功反杀一波显示"绝境反杀 +1000"。</li>
+      <li><b>原理</b>：损失锚点的正向化——把"快死了"从挫败变成高张力高回报瞬间，死亡不再只是结束，而是"要么翻盘要么痛快死"。</li>
+      <li><b>改动</b>：Player 受击处 + 掉落倍率钩子；<b>回退边界</b>：只动 <code>index.html</code>。</li>
+    </ul>
+  </div>
+
+  <div class="mech"><span class="t"><b>M4 · 结算"差 X 分破纪录"钩子</b><span class="tag t0">P0 核心</span></span>
+    <ul>
+      <li><b>机制</b>：死亡/通关结算时，若低于最高分，显示【距纪录还差 X 分——你的第 2 波连击差点翻倍】；若打破纪录，显示【新纪录！比旧纪录高 X 分】，并播放专属胜利音 + 金色结算框。</li>
+      <li><b>原理</b>：损失锚点 + 目标梯度双杀——"差一点点"是最强复玩动力（目标梯度效应：越接近越用力）；破纪录的专属仪式感制造"我想再破一次"。</li>
+      <li><b>改动</b>：结算界面文案 + 计算逻辑；<b>回退边界</b>：只动 <code>index.html</code> 的 renderOver。</li>
+    </ul>
+  </div>
+
+  <div class="mech"><span class="t"><b>M5 · 波次张力曲线（波峰设计）</b><span class="tag t1">P1 增强</span></span>
+    <ul>
+      <li><b>机制</b>：每波内部强度设计成"起-涨-峰-收"：开场 1 秒弱敌（热身）→ 中段提速 → 波末 2-3 只精英同屏（波峰）→ 短暂 0.8 秒真空（喘息）；下一波开头给一次掉落补偿。</li>
+      <li><b>原理</b>：心流节奏的"紧张-释放"循环——恒定强度会麻木，波峰制造心跳，真空让人喘息并期待下一波。</li>
+      <li><b>改动</b>：buildWave 时间线重排 + 波末真空；<b>回退边界</b>：<code>index.html</code> 的 buildWave + smoke_test 的波次断言（会同步更新）。</li>
+    </ul>
+  </div>
+
+  <div class="mech"><span class="t"><b>M6 · 跨局收藏养成（皮肤/称号）</b><span class="tag t1">P1 增强</span></span>
+    <ul>
+      <li><b>机制</b>：累计数据驱动解锁——【通关 L2 解锁"冰霜涂装"】【累计击杀 1000 解锁"深渊称号"】【单局 100 连击解锁"连击大师"】，解锁时菜单弹专属横幅；每项带可反复刷的进度条（如 470/1000）。</li>
+      <li><b>原理</b>：投资效应 + 收集心理：已付出的努力让人不想放弃；进度条把长线目标切成可见台阶。</li>
+      <li><b>改动</b>：localStorage 累计统计 + 菜单解锁区；<b>回退边界</b>：<code>index.html</code> + 菜单 HTML 段。</li>
+    </ul>
+  </div>
+
+  <div class="mech"><span class="t"><b>M7 · 30 秒冲刺小关卡</b><span class="tag t2">P2 进阶</span></span>
+    <ul>
+      <li><b>机制</b>：主菜单加"30 秒冲刺"模式：30 秒内尽量多得分，结束时显示【本局得分 X · 击败 Y · 连击峰值 Z】+ 三档评价（C/B/A/S）与专属纪录榜。</li>
+      <li><b>原理</b>：低承诺短 session——"就 30 秒"把复玩门槛降到零；三档评价 + 纪录榜提供跨局竞争。</li>
+      <li><b>改动</b>：新增模式状态 + 结算；<b>回退边界</b>：<code>index.html</code> 新增分支，独立性强，失败可整体摘除。</li>
+    </ul>
+  </div>
+
+  <div class="mech"><span class="t"><b>M8 · 弹种"手感卡"叙事钩子</b><span class="tag t2">P2 进阶</span></span>
+    <ul>
+      <li><b>机制</b>：每种子弹配一句"身世台词"（如死神镰刀："收割过 99 个黄昏，换你一瞬回旋"），首次解锁/升级到 Lv9 时全屏展示；集齐 6 弹种台词形成"武器图谱"页。</li>
+      <li><b>原理</b>：情感投资——给武器性格，玩家会"偏爱"某个弹种（自我决定论的关联性），并为集齐图谱而重复游玩。</li>
+      <li><b>改动</b>：文案数据 + 展示时机；<b>回退边界</b>：<code>index.html</code> 纯数据 + 渲染，零风险。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 四、节奏曲线 ================= -->
+<section>
+  <h2>四、上瘾节奏曲线设计</h2>
+  <p>单局与跨局两条节奏，是本模型落地后的体验骨架：</p>
+
+  <div class="rhythm">
+    <svg viewBox="0 0 1000 210" xmlns="http://www.w3.org/2000/svg">
+      <!-- 单局张力曲线 -->
+      <text x="8" y="24" fill="#ffd76a" font-size="15" font-weight="700">单局张力曲线（4 段结构 × 波内波峰）</text>
+      <polyline fill="none" stroke="#5ef" stroke-width="2.5" stroke-dasharray="4 5" points="30,150 180,150"/>
+      <text x="30" y="172" fill="#8fa2dd" font-size="11">波1 热身</text>
+      <path d="M180,150 C 260,150 300,80 360,90 C 420,100 430,40 500,70 C 570,100 590,150 640,150" fill="none" stroke="#ffd76a" stroke-width="3"/>
+      <circle cx="500" cy="70" r="5" fill="#ff6a7a"/>
+      <text x="490" y="52" fill="#ff6a7a" font-size="11">波峰(精英同屏)</text>
+      <path d="M640,150 C 700,150 710,90 760,95" fill="none" stroke="#c08cff" stroke-width="3"/>
+      <circle cx="760" cy="95" r="6" fill="#ffd76a"/>
+      <text x="742" y="82" fill="#ffd76a" font-size="11">BOSS</text>
+      <polyline fill="none" stroke="#5ef" stroke-width="2" stroke-dasharray="4 5" points="760,95 900,150"/>
+      <text x="830" y="170" fill="#8fa2dd" font-size="11">结算钩子(差X分破纪录)</text>
+      <text x="180" y="196" fill="#5b6aa8" font-size="11">紧张-释放循环：每波一个波峰，波末 0.8s 真空喘息 → 张力递增到 BOSS → 结算钩子拉回下一局</text>
+    </svg>
+  </div>
+
+  <div class="rhythm">
+    <svg viewBox="0 0 1000 180" xmlns="http://www.w3.org/2000/svg">
+      <!-- 跨局循环 -->
+      <text x="8" y="24" fill="#ffd76a" font-size="15" font-weight="700">跨局复玩循环（一个完整"上瘾环"）</text>
+      <g fill="none" stroke="#c08cff" stroke-width="2.5">
+        <rect x="60" y="52" width="190" height="52" rx="10"/>
+        <rect x="330" y="52" width="200" height="52" rx="10"/>
+        <rect x="620" y="52" width="190" height="52" rx="10"/>
+        <rect x="860" y="52" width="110" height="52" rx="10"/>
+      </g>
+      <text x="155" y="83" fill="#fff" font-size="14" text-anchor="middle" font-weight="700">触发</text>
+      <text x="155" y="100" fill="#8fa2dd" font-size="11" text-anchor="middle">还差 X 分破纪录 / 任务未完成</text>
+      <text x="430" y="83" fill="#fff" font-size="14" text-anchor="middle" font-weight="700">行动</text>
+      <text x="430" y="100" fill="#8fa2dd" font-size="11" text-anchor="middle">打一局 3-5 分钟</text>
+      <text x="715" y="83" fill="#fff" font-size="14" text-anchor="middle" font-weight="700">可变奖励</text>
+      <text x="715" y="100" fill="#8fa2dd" font-size="11" text-anchor="middle">金光掉落 / 任务结算 / 破纪录</text>
+      <text x="915" y="83" fill="#fff" font-size="14" text-anchor="middle" font-weight="700">投资</text>
+      <text x="915" y="100" fill="#8fa2dd" font-size="11" text-anchor="middle">称号进度 +1</text>
+      <!-- 箭头 -->
+      <polygon points="255,78 280,78 272,71 280,78 272,85" fill="#c08cff"/>
+      <polygon points="535,78 560,78 552,71 560,78 552,85" fill="#c08cff"/>
+      <polygon points="815,78 840,78 832,71 840,78 832,85" fill="#c08cff"/>
+      <path d="M910,110 C 910,140 120,140 120,110" fill="none" stroke="#ff6a7a" stroke-width="2" marker-end="url(#a)"/>
+      <text x="490" y="158" fill="#8fa2dd" font-size="11">投资积累 → 越玩越舍不得 → 新一轮触发（目标梯度与沉没成本把玩家拉回）</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ================= 五、伦理护栏 ================= -->
+<section>
+  <h2>五、伦理护栏（健康成瘾 ≠ 掠夺性设计）</h2>
+  <div class="guard">
+    <ul>
+      <li><b>保底优先</b>：一切随机掉落（金光/任务/稀有）都带"关内必出"保底，绝不让玩家空手而归（斯金纳箱必须配保底才健康）。</li>
+      <li><b>短 session 优先</b>：单局设计目标 3-5 分钟（现 v041 已基本达标），绝不做"一局 40 分钟"的拖长设计——长度制造疲劳，密度制造成瘾。</li>
+      <li><b>无付费钩子</b>：本模型全部机制都是单机体验内闭环，不引入任何"付费加速/体力值/每日签到强迫"等掠夺性元素。</li>
+      <li><b>断连友好</b>：连击断了只影响积分（损失锚点），不惩罚操作失误以外的内容；绝不出现"没接住任务惩罚扣分"。</li>
+      <li><b>休息提示</b>：连续 3 局结算时轻提示"你已连续作战 X 局，适当休息"——让玩家感到游戏在乎他，反而提升好感与留存。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 六、实施路线 ================= -->
+<section>
+  <h2>六、实施路线（与备份点1 的边界）</h2>
+  <p>按"先甜头后结构"的顺序分三个阶段落地，每阶段都是可独立部署、可独立回退的单元：</p>
+  <div class="roadmap">
+    <div class="step"><div class="ph">PHASE 1 · 即时甜头</div><div class="tt">M1 金光掉落 + M4 破纪录钩子</div><p>改动最小、获得感立竿见影。只动 index.html 掉落/结算段，回退 = 还原 2 个区块。</p></div>
+    <div class="step"><div class="ph">PHASE 2 · 局内结构</div><div class="tt">M2 局内任务 + M3 绝境时刻 + M5 波峰曲线</div><p>重构单局体验骨架。动 index.html + smoke_test 波次断言（同步更新测试）。</p></div>
+    <div class="step"><div class="ph">PHASE 3 · 跨局沉淀</div><div class="tt">M6 收藏养成 + M7 30秒冲刺 + M8 武器台词</div><p>建立长期复玩理由。动 index.html + 菜单 HTML，失败可整体摘除。</p></div>
+  </div>
+  <blockquote>回退总原则：全部机制都在 <code>index.html</code> 内部实现，<b>不新增外部文件、不改部署配置</b>。任意阶段失败，用备份点1 的 index.html 覆盖 + 重新部署即可整体回退；阶段内失败，只还原对应机制区块。</blockquote>
+</section>
+
+<div class="footer">AURORA STRIKER · ENGAGEMENT MODEL v1.0 · 设计基线：备份点1（v041）</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>极光战机 · 8 关专属机制设计</title>
+<style>
+  :root{--bg:#0a0e1f;--card:#121834;--line:#24305e;--gold:#ffd76a;--cyan:#5ef;--purple:#c08cff;--green:#6ef7b0;--red:#ff6a7a;--txt:#dfe8ff;--dim:#8fa2dd}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;padding-bottom:80px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  .hero{background:linear-gradient(160deg,#101a3f 0%,#0a0e1f 70%);border-bottom:1px solid var(--line);padding:48px 0 36px;text-align:center}
+  .hero .tag{display:inline-block;font-size:13px;letter-spacing:.35em;color:var(--cyan);border:1px solid rgba(94,238,255,.35);border-radius:99px;padding:4px 18px;margin-bottom:16px}
+  .hero h1{font-size:34px;letter-spacing:.1em;color:#fff;text-shadow:0 0 30px rgba(94,238,255,.4)}
+  .hero .sub{color:var(--dim);margin-top:10px;font-size:15px}
+  section{margin-top:42px}
+  h2{font-size:21px;color:var(--gold);letter-spacing:.1em;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  h2::before{content:"";width:6px;height:24px;background:linear-gradient(180deg,var(--gold),#ff9d4d);border-radius:3px}
+  h3{font-size:16px;color:var(--cyan);margin:18px 0 8px}
+  p{color:var(--txt);margin-bottom:10px}
+  .dim{color:var(--dim);font-size:13.5px}
+  table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:13.5px;background:var(--card);border-radius:12px;overflow:hidden}
+  th{background:#1a2345;color:var(--gold);text-align:left;padding:9px 12px;font-size:13px}
+  td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:rgba(192,140,255,.05)}
+  .lv{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--purple);border-radius:0 12px 12px 0;padding:16px 20px;margin:14px 0}
+  .lv .no{font-size:26px;font-weight:800;color:var(--gold);min-width:52px;text-align:center;line-height:1.4}
+  .lv .bd h4{color:#fff;font-size:16px}
+  .lv .bd .mk{display:inline-block;font-size:11px;border-radius:99px;padding:1px 10px;margin-left:8px;vertical-align:2px;background:rgba(94,238,255,.12);color:var(--cyan);border:1px solid rgba(94,238,255,.4)}
+  .lv .bd ul{margin:6px 0 0 18px;color:var(--dim);font-size:13.5px}
+  .lv .bd ul li{margin:3px 0}
+  .guard{background:rgba(110,247,176,.05);border:1px solid rgba(110,247,176,.35);border-radius:14px;padding:16px 20px;margin:14px 0}
+  .footer{margin-top:46px;text-align:center;color:#5b6aa8;font-size:12px;letter-spacing:.1em;border-top:1px solid var(--line);padding-top:22px}
+  blockquote{border-left:3px solid var(--cyan);background:rgba(94,238,255,.06);padding:10px 16px;margin:14px 0;color:var(--dim);font-size:14px;border-radius:0 8px 8px 0}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="tag">LEVEL DESIGN · MECHANIC SYSTEM</div>
+  <h1>8 关专属机制设计</h1>
+  <div class="sub">让每一关都"不一样"——新鲜感 × 学习-掌握闭环 × 难度曲线</div>
+</div>
+
+<div class="wrap">
+
+<section>
+  <h2>一、设计哲学：为什么现在的关卡"留不住人"</h2>
+  <p>当前 8 关的问题：<strong>全是同一套公式换皮</strong>——同样的杂兵组合、同样的弹幕模式，只是血量数字变大、背景换色。玩家的体验是"第 2 关 = 第 1 关更难版"，新鲜感在第 3 关后就耗尽。</p>
+  <p>让人"停不下来"的三要素：<strong>新鲜感</strong>（每关有新玩法）→ <strong>学习-掌握</strong>（新机制从陌生到熟练的小闭环，掌握感是最大奖赏）→ <strong>节奏交替</strong>（快关/慢关/弹幕关/生存关交替，避免单调疲劳）。</p>
+  <p>方案：给 8 关各配一个<strong>专属机制</strong>，机制全部基于现有引擎能力（敌弹速度/密度/追踪/环境伤害/渲染），零新资源、纯代码实现：</p>
+</section>
+
+<section>
+  <h2>二、8 关机制总览</h2>
+  <table>
+    <tr><th>关</th><th>关卡</th><th>专属机制</th><th>玩法变化</th><th>节奏定位</th></tr>
+    <tr><td>L1</td><td>灰烬荒原</td><td>—（新手关）</td><td>标准教学体验</td><td>慢 · 学习</td></tr>
+    <tr><td>L2</td><td>极寒冰原</td><td><b style="color:#6ef7b0">寒霜慢弹</b></td><td>敌弹 ×0.65 速 + ×1.4 密度——"雪花般缓缓飘来的弹幕墙"，考验走位耐心</td><td><b style="color:#6ef7b0">慢而密</b> · 换节奏</td></tr>
+    <tr><td>L3</td><td>雷霆高地</td><td><b style="color:#ffd76a">雷击预警</b></td><td>敌弹 ×1.15 速 + 敌人头顶雷击警示圈，0.8s 后落雷——预判走位机制</td><td>快 · 提速</td></tr>
+    <tr><td>L4</td><td>剧毒沼泽</td><td><b style="color:#6ef7b0">毒雾禁区</b></td><td>屏幕底部毒雾区，进入持续扣血——空间约束，强制高空作战</td><td>生存 · 空间博弈</td></tr>
+    <tr><td>L5</td><td>钢铁壁垒</td><td><b style="color:#ffd76a">钢铁弹幕</b></td><td>敌弹 ×1.6 密度 + ×1.1 速——纯粹弹幕关，火力检验</td><td><b style="color:#ffd76a">密集</b> · 高潮</td></tr>
+    <tr><td>L6</td><td>幻影回廊</td><td><b style="color:#c08cff">幻影闪现</b></td><td>敌人周期性半透明闪烁（隐身 0.35s）——动态瞄准挑战</td><td>技巧 · 变奏</td></tr>
+    <tr><td>L7</td><td>虚空裂隙</td><td><b style="color:#c08cff">虚空追踪</b></td><td>40% 敌弹缓慢追踪玩家——诱导走位的智能弹幕</td><td>技巧 · 危机</td></tr>
+    <tr><td>L8</td><td>奇点神域</td><td><b style="color:#ff6a7a">机制融合</b></td><td>三波依次融合：W1 寒霜 → W2 雷速 → W3 弹幕，BOSS 战追踪弹+毒雾</td><td>终局 · 综合考核</td></tr>
+  </table>
+  <blockquote>节奏曲线：慢(学习) → 慢而密(适应) → 快(提速) → 生存(空间) → 密集(高潮) → 变奏(技巧) → 危机(压力) → 融合(考核)——相邻关节奏不重复，不会腻。</blockquote>
+</section>
+
+<section>
+  <h2>三、每关机制详解（学习-掌握闭环）</h2>
+
+  <div class="lv"><div class="no">L1</div><div class="bd"><h4>灰烬荒原<span class="mk">新手教学</span></h4>
+    <ul><li>无机制，保留现有教学横幅与标准波次，让玩家先学会基础操作</li><li>设计目标：零挫败度过门</li></ul>
+  </div></div>
+
+  <div class="lv"><div class="no">L2</div><div class="bd"><h4>极寒冰原 · 寒霜慢弹<span class="mk">节奏变换</span></h4>
+    <ul><li>敌弹速度 ×0.65、发射密度 ×1.4——弹幕"像雪花"缓缓飘来，但越来越密</li><li>学习点：弹幕慢 ≠ 安全，密度的积累要求提前规划走位；从"反应式"切换到"规划式"玩法</li><li>掌握信号：能在弹幕墙缝隙中稳定穿梭</li></ul>
+  </div></div>
+
+  <div class="lv"><div class="no">L3</div><div class="bd"><h4>雷霆高地 · 雷击预警<span class="mk">提速</span></h4>
+    <ul><li>敌弹 ×1.15 提速（回到快节奏）+ 部分敌人头顶出现金色警示圈，0.8 秒后落雷</li><li>学习点：看到警示圈要立刻走位——培养"预警-反应"习惯，为后续弹幕关打基础</li><li>掌握信号：落雷零失误</li></ul>
+  </div></div>
+
+  <div class="lv"><div class="no">L4</div><div class="bd"><h4>剧毒沼泽 · 毒雾禁区<span class="mk">空间博弈</span></h4>
+    <ul><li>屏幕底部 1/4 被绿色毒雾覆盖，玩家进入持续扣血（有 1 秒安全进入时间）</li><li>学习点：可活动空间被压缩——BOSS 战与杂兵战的纵深取舍，逼出"边缘走位"技巧</li><li>掌握信号：全程不踏入毒雾完成本关</li></ul>
+  </div></div>
+
+  <div class="lv"><div class="no">L5</div><div class="bd"><h4>钢铁壁垒 · 钢铁弹幕<span class="mk">高潮</span></h4>
+    <ul><li>敌弹密度 ×1.6、速度 ×1.1——前半程累积的走位技巧在此集中考核</li><li>学习点：弹幕密度下的火力分配（先清 shooter 再清 scout 的优先级意识）</li><li>掌握信号：满血过本关（或靠护盾/炸弹的规划分配）</li></ul>
+  </div></div>
+
+  <div class="lv"><div class="no">L6</div><div class="bd"><h4>幻影回廊 · 幻影闪现<span class="mk">动态瞄准</span></h4>
+    <ul><li>敌人周期闪烁：半透明 0.35 秒（期间仍可被击中，但视觉上"隐身"）</li><li>学习点：根据闪烁节奏预判位置、盲射修正——动态瞄准训练</li><li>掌握信号：隐身期也能稳定击杀</li></ul>
+  </div></div>
+
+  <div class="lv"><div class="no">L7</div><div class="bd"><h4>虚空裂隙 · 虚空追踪<span class="mk">智能弹幕</span></h4>
+    <ul><li>40% 敌弹变为"虚空追踪弹"（紫色，缓慢拐弯追玩家）</li><li>学习点：追踪弹不能直线躲——需要"侧向移动 + 回拉"的诱导走位，弹幕游戏的进阶技能</li><li>掌握信号：能在追踪弹中全身而退</li></ul>
+  </div></div>
+
+  <div class="lv"><div class="no">L8</div><div class="bd"><h4>奇点神域 · 机制融合<span class="mk">终局考核</span></h4>
+    <ul><li>三波依次融合前七关机制：W1 寒霜慢弹 → W2 雷击提速 → W3 钢铁弹幕；BOSS 战追加追踪弹 + 毒雾全场</li><li>学习点：综合运用全部走位技巧——前七关的"毕业考试"</li><li>掌握信号：通关（全 8 关的终点仪式感）</li></ul>
+  </div></div>
+</section>
+
+<section>
+  <h2>四、实现方式（纯代码，零新资源）</h2>
+  <table>
+    <tr><th>机制</th><th>实现点</th><th>原理</th></tr>
+    <tr><td>寒霜慢弹 / 弹幕密度</td><td><code>EBullets.fire()</code></td><td>统一弹出口乘速度系数；密度系数转伴随弹概率（多射 1 颗小偏移弹）</td></tr>
+    <tr><td>雷击预警</td><td><code>Enemies.update + Game.render</code></td><td>带雷标记敌人周期生成"警示圈→0.8s 落雷"事件队列，落雷对玩家判伤</td></tr>
+    <tr><td>毒雾禁区</td><td><code>Game.update/render</code></td><td>底部绿色渐变层 + 玩家进入按秒扣血（1s 进入安全期防误伤）</td></tr>
+    <tr><td>幻影闪现</td><td><code>Enemies.render</code></td><td>本关敌人 alpha 按时间周期闪烁（0.3↔1.0）</td></tr>
+    <tr><td>虚空追踪</td><td><code>EBullets.fire/update</code></td><td>新增 kind=3 追踪弹，update 内缓慢转向玩家（角速度限制防无敌）</td></tr>
+    <tr><td>机制融合</td><td><code>Game.nextWave</code></td><td>L8 按 waveInLevel 动态合成 mech 配置，BOSS 波固定追踪+毒雾</td></tr>
+  </table>
+  <p class="dim">配置驱动：<code>LEVELS[n].mech</code> 字段声明每关机制，Game 运行时解析——改关卡机制只改配置，不动逻辑。</p>
+</section>
+
+<div class="footer">AURORA STRIKER · LEVEL MECHANIC DESIGN v1.0 · 基线 v048</div>
+</div>
+</body>
+</html>

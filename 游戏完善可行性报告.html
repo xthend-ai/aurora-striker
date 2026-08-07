@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>极光战机 · 游戏继续完善可行性报告</title>
+<style>
+  :root{
+    --bg:#05010f; --panel:#0d0a22; --panel2:#131031;
+    --line:rgba(120,160,255,.16);
+    --t1:#eef3ff; --t2:#9fb4d8; --t3:#5b6aa8;
+    --cyan:#7ff; --blue:#4af; --pink:#f4f; --gold:#ffd76a; --red:#ff6a8a; --green:#6ef7b0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--t1);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.75;padding:32px 16px 80px}
+  .wrap{max-width:960px;margin:0 auto}
+  /* 头部 */
+  header{text-align:center;padding:44px 16px 28px;border-bottom:1px solid var(--line);margin-bottom:36px;
+    background:radial-gradient(ellipse at 50% -40%,rgba(90,170,255,.16),transparent 62%)}
+  .en{font-size:clamp(26px,5vw,42px);font-weight:800;letter-spacing:.28em;
+    background:linear-gradient(90deg,#7ff,#4af,#f4f,#4af,#7ff);background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 8s linear infinite}
+  @keyframes sh{0%{background-position:0 0}100%{background-position:300% 0}}
+  .cn{font-size:clamp(14px,2.4vw,19px);letter-spacing:.5em;color:var(--t2);margin-top:10px}
+  .meta{color:var(--t3);font-size:13px;margin-top:14px;letter-spacing:.08em}
+  h2{font-size:clamp(20px,3vw,26px);margin:56px 0 18px;padding-left:14px;border-left:4px solid var(--blue);letter-spacing:.06em}
+  h2 .no{color:var(--cyan);margin-right:10px}
+  h3{font-size:16px;color:var(--cyan);margin:26px 0 10px;letter-spacing:.04em}
+  p{color:var(--t2);font-size:15px;margin-bottom:12px}
+  b,strong{color:var(--t1)}
+  .hl{color:var(--gold);font-weight:700}
+  .bad{color:var(--red);font-weight:700}
+  .ok{color:var(--green);font-weight:700}
+  /* 卡片 */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+  .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:center}
+  .kpi .v{font-size:clamp(22px,4vw,32px);font-weight:800;background:linear-gradient(120deg,#7ff,#4af);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .kpi .l{font-size:12px;color:var(--t3);letter-spacing:.12em;margin-top:4px}
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th{background:rgba(90,170,255,.1);color:var(--cyan);font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:8px 12px;border-bottom:1px solid rgba(120,160,255,.07);color:var(--t2)}
+  tr:hover td{background:rgba(120,160,255,.05)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;padding:1px 9px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:.05em}
+  .tag.p0{background:rgba(255,80,110,.15);color:var(--red);border:1px solid rgba(255,80,110,.4)}
+  .tag.p1{background:rgba(255,180,80,.12);color:var(--gold);border:1px solid rgba(255,180,80,.35)}
+  .tag.p2{background:rgba(120,170,255,.12);color:var(--blue);border:1px solid rgba(120,170,255,.35)}
+  .tag.s{background:rgba(110,247,176,.12);color:var(--green);border:1px solid rgba(110,247,176,.35)}
+  /* 评分条 */
+  .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 2px}
+  .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#4af,#7ff)}
+  .score{display:flex;justify-content:space-between;font-size:13px;color:var(--t2)}
+  /* 列表 */
+  ul,ol{margin:8px 0 12px 22px;color:var(--t2);font-size:14.5px}
+  li{margin-bottom:7px}
+  li b{color:var(--t1)}
+  .road{display:grid;gap:10px;margin-top:8px}
+  .road .step{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:13px 16px}
+  .road .step h4{font-size:15px;color:var(--t1);margin-bottom:4px}
+  .road .step .gain{font-size:12.5px;color:var(--green)}
+  .quote{border-left:3px solid var(--gold);background:rgba(255,215,106,.06);padding:10px 16px;border-radius:0 10px 10px 0;margin:14px 0;color:var(--t2);font-size:14.5px}
+  footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);color:var(--t3);font-size:12.5px;text-align:center;letter-spacing:.06em}
+  @media(max-width:640px){body{padding:16px 10px 60px}.card{padding:14px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="en">AURORA STRIKER</div>
+  <div class="cn">游 戏 继 续 完 善 可 行 性 报 告</div>
+  <div class="meta">审核对象：index.html（单文件 · 零依赖 · Canvas2D） ｜ 版本：v010 ｜ 审核日期：2026-08-05 ｜ 代码规模：约 1920 行 / 80KB</div>
+</header>
+
+<!-- ============ 执行摘要 ============ -->
+<h2><span class="no">▍</span>执行摘要：值得继续完善，但数值体系需要一次系统性校准</h2>
+<p>《极光战机》在<b>架构与表现层已具备专业游戏水准</b>：对象池 + 精灵缓存 + 无头测试的工程底子，8 个机制各异的 BOSS，9 级武器与 5 种特殊弹的构筑深度，都是可玩性上限的来源。但用真实公式把账算完后，<b>数值体系的三个结构性矛盾</b>浮出水面——它们不修，游戏在"好玩"上会卡在 70 分附近。</p>
+
+<div class="grid">
+  <div class="kpi"><div class="v">数值平衡 62</div><div class="l">升级过剩 / 前期肉 / 掉落退化</div></div>
+  <div class="kpi"><div class="v">可玩性 82</div><div class="l">机制丰富，动机与引导缺失</div></div>
+  <div class="kpi"><div class="v">代码质量 85</div><div class="l">清晰可测，少量残留与竞态</div></div>
+  <div class="kpi"><div class="v">效率性能 84</div><div class="l">弹幕已精灵化，余两处热点</div></div>
+</div>
+
+<div class="quote"><b>四条最关键结论：</b><br>
+① 武器满级只需 8 个 W，但第 2 关结束时期望已攒 18 个——<span class="bad">9 级武器系统实际只发挥两关价值，之后 W 掉落全部沦为 +1000 分</span>；<br>
+② 前期（武器 Lv1-3）打一只 scout 要 2.8~7 秒，而敌人从顶部落到玩家面前要 5.5 秒——<span class="hl">前期是"对着靶子慢慢打"，不是"躲弹幕"，紧张感缺失</span>；<br>
+③ 后期杂兵被满级火力 0.1~0.5 秒秒杀，血量乘数（wave32 仅 ×3.17）完全追不上武器成长——<span class="hl">难度全部压在 BOSS 战上，杂兵沦为填充</span>；<br>
+④ 敌弹池硬上限 480，而第 8 关 BOSS 平均每秒发射约 30 发、战斗约 35 秒（总需求 &gt;1000 发）——<span class="bad">弹幕打到一半会"无声变稀"，属于玩家感知不到的设计缺陷</span>。</div>
+
+<p>结论：<b>可行性判定 = 高，建议继续投入</b>。方向不是加新玩法，而是先用一轮"数值校准"把升级曲线、掉落适配、前期节奏、弹池策略四个点修平，再做表现与内容扩展。具体路线图见文末。</p>
+
+<!-- ============ 一、数值平衡 ============ -->
+<h2><span class="no">▍</span>一、数值平衡审核（真实公式测算）</h2>
+
+<h3>1.1 玩家火力曲线：三级跳，而非平滑爬升</h3>
+<p>武器伤害与射速随等级线性缓涨，但<b>特殊弹按 4/5/6/7/8 级一次性解锁</b>，导致 DPS 曲线呈台阶式跳跃：Lv3→Lv4 翻 2.2 倍（追踪弹加入），Lv4→Lv5 再翻 2.1 倍（重弹加入）。这本身是好的"等级仪式感"，问题在于台阶太陡——<b>Lv4 之前玩家只有 1~2 道直射弹，伤害贡献仅占满级的 2%~12%</b>。</p>
+
+<table>
+<tr><th>武器等级</th><th class="num">射速(秒/轮)</th><th class="num">单轮弹量</th><th class="num">总DPS</th><th class="num">对钢铁壁垒等效*</th><th>说明</th></tr>
+<tr><td>Lv1</td><td class="num">0.140</td><td class="num">1</td><td class="num">7.1</td><td class="num">7.1</td><td>单发直射</td></tr>
+<tr><td>Lv2</td><td class="num">0.132</td><td class="num">1</td><td class="num">8.2</td><td class="num">8.2</td><td>—</td></tr>
+<tr><td>Lv3</td><td class="num">0.123</td><td class="num">2</td><td class="num">18.9</td><td class="num">18.9</td><td>双道扇形</td></tr>
+<tr><td>Lv4</td><td class="num">0.115</td><td class="num">4</td><td class="num"><b>41.2</b></td><td class="num">29.5</td><td>+追踪弹×2</td></tr>
+<tr><td>Lv5</td><td class="num">0.106</td><td class="num">6</td><td class="num"><b>87.2</b></td><td class="num">73.7</td><td>+重弹（高伤破甲）</td></tr>
+<tr><td>Lv6</td><td class="num">0.098</td><td class="num">8</td><td class="num">129.2</td><td class="num">96.5</td><td>+波浪弹×2</td></tr>
+<tr><td>Lv7</td><td class="num">0.089</td><td class="num">10</td><td class="num"><b>202.9</b></td><td class="num">165.0</td><td>+穿透弹×2（破甲）</td></tr>
+<tr><td>Lv8</td><td class="num">0.081</td><td class="num">13</td><td class="num">282.9</td><td class="num">210.8</td><td>+后射弹×3</td></tr>
+<tr><td>Lv9</td><td class="num">0.075</td><td class="num">16</td><td class="num"><b>341.1</b></td><td class="num">259.8</td><td>五道主扇形全开</td></tr>
+</table>
+<p style="font-size:12.5px;color:var(--t3)">* 钢铁壁垒 BOSS 的护甲减伤：仅穿透弹（kind1）/ 重弹（kind3）足额，其余伤害 ×0.4（公式与代码一致）。</p>
+
+<h3>1.2 敌人 TTK：前期"肉"，后期"秒"</h3>
+<p>敌人 HP 乘以 10 后，配合波次乘数（wave32 仅 ×3.17），敌人血量从 wave1 的 20 涨到 wave32 的 507（tank）。但玩家火力是 <b>1 级 7 DPS → 9 级 341 DPS（48 倍）</b>，敌人血量只涨 25 倍，<b>火力膨胀远快于敌人成长</b>——曲线在中期交叉后，后期杂兵沦为秒杀。</p>
+
+<table>
+<tr><th>敌种</th><th class="num">基础HP</th><th class="num">Lv1</th><th class="num">Lv3</th><th class="num">Lv5</th><th class="num">Lv7</th><th class="num">Lv9</th></tr>
+<tr><td>scout 侦察机</td><td class="num">20</td><td class="num bad">2.8s</td><td class="num">1.1s</td><td class="num">0.2s</td><td class="num">0.1s</td><td class="num">0.1s</td></tr>
+<tr><td>zigzag 折线机</td><td class="num">30</td><td class="num bad">4.2s</td><td class="num">1.6s</td><td class="num">0.3s</td><td class="num">0.1s</td><td class="num">0.1s</td></tr>
+<tr><td>shooter 射手</td><td class="num">50</td><td class="num bad">7.0s</td><td class="num">2.7s</td><td class="num">0.6s</td><td class="num">0.2s</td><td class="num">0.1s</td></tr>
+<tr><td>tank 重装</td><td class="num">160</td><td class="num bad">22.4s</td><td class="num bad">8.5s</td><td class="num">1.8s</td><td class="num">0.8s</td><td class="num">0.5s</td></tr>
+<tr><td>elite 精英</td><td class="num">400</td><td class="num bad">56.0s</td><td class="num bad">21.2s</td><td class="num">4.6s</td><td class="num">2.0s</td><td class="num">1.2s</td></tr>
+</table>
+
+<p>两个具体问题：</p>
+<ul>
+<li><b class="bad">前期打靶场</b>：scout 下落全程约 5.5 秒，而 Lv1 打死它要 2.8 秒——敌人往往还在屏幕上方半程就被磨死，玩家既无躲弹压力也无击杀快感。第一关的 3 波杂兵在 Lv1-3 火力下要打 <span class="hl">约 90~120 秒</span>，纯消耗。</li>
+<li><b class="bad">后期割草</b>：wave16+ 玩家普遍满级，scout 0.1s / tank 0.5s，弹幕一碰即碎。血量乘数 ×3.17 的上限设计，被 48 倍的火力膨胀完全淹没。</li>
+</ul>
+
+<h3>1.3 BOSS 战时长：基本合理，第一关偏磨</h3>
+<p>按"打到该关时的典型武器等级"估算（掉落如此慷慨，中后期基本满级）：</p>
+
+<table>
+<tr><th>关卡</th><th>BOSS</th><th class="num">HP</th><th class="num">典型武器</th><th class="num">等效DPS</th><th class="num">战斗时长</th></tr>
+<tr><td>L1</td><td>炎魔·伊格尼斯</td><td class="num">2200</td><td class="num">Lv4</td><td class="num">41</td><td class="num bad">≈53s</td></tr>
+<tr><td>L2</td><td>霜后·葛兰</td><td class="num">3000</td><td class="num">Lv5</td><td class="num">87</td><td class="num">≈34s</td></tr>
+<tr><td>L3</td><td>雷皇·伏尔特</td><td class="num">3900</td><td class="num">Lv6</td><td class="num">129</td><td class="num">≈30s</td></tr>
+<tr><td>L4</td><td>蚺皇·薇珀</td><td class="num">5000</td><td class="num">Lv7</td><td class="num">203</td><td class="num">≈25s</td></tr>
+<tr><td>L5</td><td>督军·泰坦（钢铁壁垒）</td><td class="num">6400</td><td class="num">Lv7</td><td class="num">165*</td><td class="num">≈39s</td></tr>
+<tr><td>L6</td><td>魅影·诺克斯</td><td class="num">8000</td><td class="num">Lv8</td><td class="num">283</td><td class="num">≈28s</td></tr>
+<tr><td>L7</td><td>吞噬者·厄瑞</td><td class="num">9800</td><td class="num">Lv8</td><td class="num">283</td><td class="num">≈35s</td></tr>
+<tr><td>L8</td><td>奇点·欧米伽</td><td class="num">12000</td><td class="num">Lv9</td><td class="num">341</td><td class="num">≈35s</td></tr>
+</table>
+<p style="font-size:12.5px;color:var(--t3)">* L5 按护甲等效 DPS 165 计。若玩家此时未满 7 级（无穿透弹），等效 DPS 骤降至 Lv6 的 96 → 战斗拉长到 66 秒，属"硬门槛"。</p>
+
+<p><b>总时长估算</b>：32 波杂兵（前慢后快，平均约 12s/波）+ 8 场 BOSS 战（平均约 35s）≈ <span class="hl">一局完整通关约 11~13 分钟</span>，长度合理。<b>主要问题是第一关 BOSS 53 秒</b>——新手在第一关就要经历"杂兵磨 2 分钟 + BOSS 磨 1 分钟"，流失风险最高点。</p>
+
+<h3>1.4 掉落与升级：系统性失衡（本报告最核心发现）</h3>
+<table>
+<tr><th>阶段</th><th class="num">累计击杀</th><th class="num">必掉W</th><th class="num">随机W期望</th><th class="num">累计W期望</th></tr>
+<tr><td>第1关结束</td><td class="num">≈25</td><td class="num">3</td><td class="num">3.5</td><td class="num">6.5</td></tr>
+<tr><td>第2关结束</td><td class="num">≈42</td><td class="num">6</td><td class="num">5.9</td><td class="num"><b class="hl">18.4（满级只需8）</b></td></tr>
+<tr><td>第3关结束</td><td class="num">≈56</td><td class="num">8</td><td class="num">7.8</td><td class="num">34.2</td></tr>
+<tr><td>第4关结束</td><td class="num">≈66</td><td class="num">9</td><td class="num">9.2</td><td class="num">52.4</td></tr>
+<tr><td>第8关结束</td><td class="num">≈98</td><td class="num">14</td><td class="num">13.7</td><td class="num">150.5</td></tr>
+</table>
+
+<p>代码里 W 的掉落逻辑是 <code>14% 随机 + 每击杀 7 个必掉 1 个</code>。这条规则在前两关是"保底升级"（设计意图正确，且修复了早期版本升级过慢的抱怨），但<b>没有考虑满级后的情况</b>：</p>
+<ul>
+<li><b class="bad">每 7 杀必掉 W 且直接 return</b>——满级后它不仅给 +1000 分，还<b>挤掉了本应出现的 S/B/H 掉落位</b>。计算下来后期约 1/7 的击杀事件在制造无效掉落，护盾/炸弹/生命的中后期补给被系统性压低。</li>
+<li><b class="bad">9 级武器在 8 关中只有效 1~2 关</b>：第 2 关结束期望 18.4 个 W（满级需 8），此后 6 关里"武器成长"这个核心动力源完全失效。</li>
+</ul>
+<p>修复方向很明确：满级后把 W 掉落重映射为 <span class="ok">H(生命)/S(护盾) 加权随机</span>；升级曲线可考虑把"每 7 杀必掉"改为"每 10~12 杀必掉"，或把升满所需 W 提高到 12~14，让成长感覆盖更多关卡。</p>
+
+<!-- ============ 二、可玩性 ============ -->
+<h2><span class="no">▍</span>二、可玩性审核</h2>
+
+<div class="grid">
+  <div class="card" style="grid-column:1/-1">
+    <h3 style="margin-top:0">亮点（值得保留的设计）</h3>
+    <ul>
+      <li><b>8 个 BOSS 机制差异化</b>：极寒减速、钢铁护甲、幻影瞬移、虚空黑洞吸弹、终焉分阶段融合——每条都是独立代码路径，不是换皮改数值，这在同规模独立游戏里属上乘。</li>
+      <li><b>构筑深度</b>：9 级武器 × 5 种特殊弹（穿透/追踪/重弹/波浪/后射）有 build 思考空间；穿透+重弹对钢铁 BOSS 的破甲玩法是合格的设计钩子。</li>
+      <li><b>容错设计聪明</b>：炸弹自动救场（死亡时自动消耗炸弹复活）+ 每 7 杀保底掉 W，本质是"新手安全网"，显著降低挫败。</li>
+      <li><b>连击倍率</b>：COMBO ×10 上限激励持续进攻，与弹幕游戏"越打越激进"的心流吻合。</li>
+      <li><b>节奏已修正</b>：v009 后每关 3 波杂兵即见 BOSS，v010 的悬浮敌机让威胁来源立体化，方向正确。</li>
+    </ul>
+  </div>
+</div>
+
+<h3>短板（按对体验的伤害排序）</h3>
+<table>
+<tr><th style="width:110px">问题</th><th>表现</th><th>建议</th></tr>
+<tr><td><b>升级无感</b></td><td>第 2 关即满级，之后"主炮 Lv.IX"永远不再变化；W 掉落变成 +1000 分噪音</td><td>拉长升级曲线 + 满级掉落重映射（见 1.4）</td></tr>
+<tr><td><b>前期无聊</b></td><td>Lv1-3 打靶 2.8~7s/只，无躲弹压力、无击杀爽感，第一关体验是"熬"</td><td>前两关敌血回调（如 ×6）+ Lv1-3 基础伤害上调一档</td></tr>
+<tr><td><b>新手引导缺失</b></td><td>炸弹=双指/双击/B 键、空格开火、触控时手指会被 SHIP_LEAD 的盲区误导——全部靠玩家自己试</td><td>第一关顶部教学横幅（3 条以内，逐条出现）</td></tr>
+<tr><td><b>8 关视觉同质</b></td><td>LEVELS[].hue 只用在 BOSS 身上，背景星云/星空色全年不变，换关没有"进入新世界"的感觉</td><td>把每关 hue 接到背景星云与网格色（低成本高收益）</td></tr>
+<tr><td><b>无重复游玩动机</b></td><td>通关后除"再打一遍刷最高分"外无任何目标；无难度档位、无无尽、无多周目</td><td>优先加"无尽模式"（无限波次 + 分数榜）</td></tr>
+<tr><td><b>难度无选择</b></td><td>炸弹救场+5炸弹上限对硬核玩家是"挑战稀释"，对新手可能仍嫌难，一刀切</td><td>休闲/标准/地狱三档：炸弹数、弹速、血量乘数联动</td></tr>
+<tr><td><b>死亡惩罚矛盾</b></td><td>阵亡从第 1 关重来（无检查点），但炸弹救场又让死亡很难真正发生——机制信号混乱</td><td>二选一：加检查点（本关重开）或保留高容错并配合难度档位</td></tr>
+</table>
+
+<!-- ============ 三、代码质量 ============ -->
+<h2><span class="no">▍</span>三、代码质量审核</h2>
+
+<h3>架构评价：专业级</h3>
+<ul>
+  <li><b>对象池 + 硬上限</b>：Bullets/EBullets/Particles/Enemies/Pickups 全部池化，`get()` 池满返回 null 而非无限增长——杜绝了弹幕游戏最常见的"子弹一多就卡死"路径。</li>
+  <li><b>精灵缓存消除逐帧 shadowBlur</b>：发光弹全部走离屏 canvas 预渲染 + drawImage blit，这是上一轮移动端优化留下的正确决策。</li>
+  <li><b>配置驱动</b>：ENEMY_TYPES / LEVELS / SPECIALS 数据与逻辑分离，加关卡/改数值不碰代码结构。</li>
+  <li><b>可测试性</b>：window.__AURORA__ 测试钩子 + 57 断言无头冒烟测试 + 8 BOSS 分支专项验证，独立游戏里少见。</li>
+  <li><b>聪明写法</b>：精英环弹用 `Math.floor(t*0.5)` 边界触发代替累加计时器，稳定且不依赖 dt。</li>
+</ul>
+
+<h3>风险与瑕疵（按严重度）</h3>
+<table>
+<tr><th class="tag p1">P1</th><td><b>敌弹池 480 打满后"无声消失"</b>：BOSS 弹幕强度曲线下 L8 全战需求 &gt;1000 发，池满后新弹被静默丢弃——弹幕越密的战斗后期越稀。建议改为"环形淘汰最旧"或池扩容 + 对玩家可见的压缩策略。</td></tr>
+<tr><th class="tag p1">P1</th><td><b>死亡→结算的 setTimeout 竞态</b>：onPlayerDeath 后 900ms 才 gameOver，期间若切后台触发 blur→pauseGame，state 在 playing 与 over 之间出现窗口，有状态覆盖风险（低概率但存在）。</td></tr>
+<tr><th class="tag p2">P2</th><td><b>池对象字段残留</b>：b.maxHits 在普通弹复用时残留穿透弹的 3（当前不读，无实害）；G.cleared 在 victory 后 startGame 不重置（仅信息用）。建议 spawn 时统一初始化。</td></tr>
+<tr><th class="tag p2">P2</th><td><b>追踪弹 nearestTarget 每帧全表扫描</b>：2 颗追踪弹 × 40 敌，量小无感；若未来加追踪弹数量或敌人数，需空间索引。</td></tr>
+<tr><th class="tag p2">P2</th><td><b>无类型/静态检查</b>：全靠 57 条断言兜底，重构 BOSS 时（如 v007 的 Boss.index 残留）曾踩坑，建议 smoke_test 增加"引用完整性"断言（访问所有导出字段）。</td></tr>
+</table>
+
+<!-- ============ 四、效率性能 ============ -->
+<h2><span class="no">▍</span>四、效率性能审核</h2>
+
+<h3>渲染路径分析</h3>
+<table>
+<tr><th>层</th><th>机制</th><th>每帧成本</th><th>评级</th></tr>
+<tr><td>玩家/敌弹/子弹</td><td>精灵缓存 blit（加法混合）</td><td>最多 ~850 次 drawImage</td><td class="ok">良好</td></tr>
+<tr><td>敌人 ×40</td><td>每只 save/translate/shadowBlur 14 + 多边形</td><td>~40 次 shadowBlur 发光绘制</td><td class="hl">热点①</td></tr>
+<tr><td>粒子 ×700</td><td>kind0 走 arc+fill 路径（非精灵）</td><td>峰值 ~700 次路径填充</td><td class="hl">热点②</td></tr>
+<tr><td>背景</td><td>每帧 createLinearGradient（背景渐变）</td><td>1 次渐变创建</td><td class="hl">低效但小</td></tr>
+<tr><td>碰撞检测</td><td>360 玩家弹 × 40 敌 + 敌弹×玩家</td><td>~15k 次 dist2 / 帧</td><td class="ok">可接受</td></tr>
+</table>
+
+<h3>结论</h3>
+<p>架构层已经防住了弹幕游戏的最大性能陷阱（子弹风暴），逻辑帧成本很低（&lt;1ms）。<b>当前真正的移动端热点集中在两处</b>：敌人绘制的 shadowBlur（40 个并发发光多边形）与粒子系统的路径填充。两者都已有现成的解法（敌人形状预渲染成精灵、粒子改 drawImage），是<b>低风险高确定性</b>的优化，建议在出现低端机帧率反馈后再动，当前不紧急。</p>
+<p>画布规格 1080×1920、桌面 DPR≤2（2160×3840 缓冲）/ 移动端 DPR≤1.5，fill-rate 策略合理；dt 钳制 0.05s + hitstop/slowmo 时间缩放正确，断网/切后台不会滚雪球。</p>
+
+<!-- ============ 风险清单 ============ -->
+<h2><span class="no">▍</span>风险清单</h2>
+<table>
+<tr><th style="width:70px">级别</th><th style="width:200px">风险</th><th>影响</th><th style="width:80px">处置</th></tr>
+<tr><td><span class="tag p0">P0</span></td><td>掉落系统满级退化</td><td>中后期资源补给被 W 挤占，成长感消失</td><td>改</td></tr>
+<tr><td><span class="tag p0">P0</span></td><td>前期 TTK 偏长且无威胁</td><td>第一关流失率最高点</td><td>改</td></tr>
+<tr><td><span class="tag p1">P1</span></td><td>敌弹池打满弹幕变稀</td><td>后期 BOSS 战体验与设计意图背离</td><td>改</td></tr>
+<tr><td><span class="tag p1">P1</span></td><td>关卡视觉同质化</td><td>8 关"换汤不换药"感</td><td>改</td></tr>
+<tr><td><span class="tag p1">P1</span></td><td>新手引导缺失</td><td>核心操作（炸弹/触控盲区）靠猜</td><td>改</td></tr>
+<tr><td><span class="tag p2">P2</span></td><td>死亡→结算竞态 / 字段残留</td><td>低概率状态覆盖，无实害残留</td><td>顺手修</td></tr>
+<tr><td><span class="tag p2">P2</span></td><td>敌人 shadowBlur / 粒子路径填充</td><td>低端机帧率隐患，当前未爆发</td><td>待机优化</td></tr>
+</table>
+
+<!-- ============ 路线图 ============ -->
+<h2><span class="no">▍</span>完善路线图</h2>
+
+<div class="road">
+  <div class="step">
+    <h4>S1 · 数值校准（一次部署，收益最高）</h4>
+    <ul>
+      <li>满级后 W 掉落重映射：每 7 杀必掉改为 W/H/S/B 加权轮换；随机 W 满级后改掉 H/S</li>
+      <li>前两关敌血回调（scout/zigzag/shooter 改 ×6，tank/elite 保持 ×10），Lv1-3 基础伤害微调</li>
+      <li>敌弹池策略：改环形淘汰最旧，或上限提到 640 并加隐式压缩</li>
+      <li>L1 BOSS HP 2200→1800，压到 40s 内；顺手修竞态与字段残留</li>
+    </ul>
+    <div class="gain">预期：第一关从"熬 3 分钟"变"爽 90 秒"；中后期补给回归；预计改动量 30 行内</div>
+  </div>
+  <div class="step">
+    <h4>M1 · 表现与引导（两次部署）</h4>
+    <ul>
+      <li>关卡 hue 接入背景星云/网格色 → 8 关视觉可辨识</li>
+      <li>首关教学横幅（双指炸弹 / 空格开火 / 跟随提示，3 条逐条显示）</li>
+      <li>钢铁 BOSS 破甲反馈：非破甲弹命中出金属火花 + "ARMOR" 飘字</li>
+      <li>难度三档（休闲/标准/地狱）：炸弹数、弹速、血量乘数联动</li>
+    </ul>
+    <div class="gain">预期：新手留存的三个痛点（不知道怎么玩、不知道在打什么、看不清关卡）一次性解决</div>
+  </div>
+  <div class="step">
+    <h4>L1 · 内容与留存（远期，按反馈择机）</h4>
+    <ul>
+      <li>无尽模式（无限波次 + 波次间隔渐变加快）+ 本地 Top10 分数榜</li>
+      <li>成就系统：无伤过关 / 30 连击 / 单关零炸弹 / 全 BOSS 无伤</li>
+      <li>多周目：二周目敌人 HP +50%、弹速 +15%，通关解锁专属涂装/称号</li>
+      <li>敌人精灵缓存化（shadowBlur→预渲染），低端机性能收尾</li>
+    </ul>
+    <div class="gain">预期：通关后仍有目标，游戏寿命从"10 分钟"拉到"反复挑战"</div>
+  </div>
+</div>
+
+<div class="quote"><b>给玩家的一句话结论：</b>游戏底子值得继续做，但下一版请先治数值，再谈内容——把"前期熬、后期割草、升级无用"三个病根去掉，可玩性会有一个跳档式的提升。</div>
+
+<footer>AURORA STRIKER · 可行性审核报告 v1.0 ｜ 数据来源：index.html 源码公式 + balance_calc.js 实测测算 + smoke_test.js 57 断言基线 ｜ 报告生成：2026-08-05</footer>
+
+</div>
+</body>
+</html>

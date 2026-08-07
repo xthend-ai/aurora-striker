@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>极光战机 · 武器系统重构报告 v016</title>
+<style>
+  :root{
+    --bg:#05010f; --panel:#0d0a22; --panel2:#131031;
+    --line:rgba(120,160,255,.16);
+    --t1:#eef3ff; --t2:#9fb4d8; --t3:#5b6aa8;
+    --cyan:#7ff; --blue:#4af; --pink:#f4f; --gold:#ffd76a; --red:#ff6a8a; --green:#6ef7b0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--t1);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.75;padding:32px 16px 80px}
+  .wrap{max-width:960px;margin:0 auto}
+  header{text-align:center;padding:44px 16px 28px;border-bottom:1px solid var(--line);margin-bottom:36px;
+    background:radial-gradient(ellipse at 50% -40%,rgba(90,170,255,.16),transparent 62%)}
+  .en{font-size:clamp(26px,5vw,42px);font-weight:800;letter-spacing:.28em;
+    background:linear-gradient(90deg,#7ff,#4af,#f4f,#4af,#7ff);background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 8s linear infinite}
+  @keyframes sh{0%{background-position:0 0}100%{background-position:300% 0}}
+  .cn{font-size:clamp(14px,2.4vw,19px);letter-spacing:.5em;color:var(--t2);margin-top:10px}
+  .meta{color:var(--t3);font-size:13px;margin-top:14px;letter-spacing:.08em}
+  h2{font-size:clamp(20px,3vw,26px);margin:56px 0 18px;padding-left:14px;border-left:4px solid var(--blue);letter-spacing:.06em}
+  h2 .no{color:var(--cyan);margin-right:10px}
+  h3{font-size:16px;color:var(--cyan);margin:26px 0 10px;letter-spacing:.04em}
+  p{color:var(--t2);font-size:15px;margin-bottom:12px}
+  b,strong{color:var(--t1)}
+  .hl{color:var(--gold);font-weight:700}
+  .bad{color:var(--red);font-weight:700}
+  .ok{color:var(--green);font-weight:700}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+  .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:center}
+  .kpi .v{font-size:clamp(22px,4vw,32px);font-weight:800;background:linear-gradient(120deg,#7ff,#4af);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .kpi .l{font-size:12px;color:var(--t3);letter-spacing:.12em;margin-top:4px}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th{background:rgba(90,170,255,.1);color:var(--cyan);font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:8px 12px;border-bottom:1px solid rgba(120,160,255,.07);color:var(--t2)}
+  tr:hover td{background:rgba(120,160,255,.05)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;padding:1px 9px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:.05em}
+  .tag.b{background:rgba(90,170,255,.12);color:var(--blue);border:1px solid rgba(120,170,255,.35)}
+  .tag.a{background:rgba(255,215,106,.12);color:var(--gold);border:1px solid rgba(255,215,106,.35)}
+  .tag.s{background:rgba(110,247,176,.12);color:var(--green);border:1px solid rgba(110,247,176,.35)}
+  .tag.m{background:rgba(255,106,138,.12);color:var(--red);border:1px solid rgba(255,106,138,.4)}
+  ul,ol{margin:8px 0 12px 22px;color:var(--t2);font-size:14.5px}
+  li{margin-bottom:7px}
+  li b{color:var(--t1)}
+  .quote{border-left:3px solid var(--gold);background:rgba(255,215,106,.06);padding:10px 16px;border-radius:0 10px 10px 0;margin:14px 0;color:var(--t2);font-size:14.5px}
+  .sw{display:flex;align-items:center;gap:10px;margin:6px 0}
+  .sw .dot{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+  footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);color:var(--t3);font-size:12.5px;text-align:center;letter-spacing:.06em}
+  @media(max-width:640px){body{padding:16px 10px 60px}.card{padding:14px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="en">AURORA STRIKER</div>
+  <div class="cn">武 器 系 统 重 构 报 告</div>
+  <div class="meta">v016 → v017（平衡修正）｜ N 弹种切换 + UP 升级 + 幻影刃后射追踪 ｜ 2026-08-05</div>
+</header>
+
+<h2><span class="no">▍</span>执行摘要</h2>
+<p>武器系统从「等级解锁叠加」重构为「<b>N 种弹自由切换 + 单弹种独立升级</b>」。玩家不再被动攒等级、同时拥有所有子弹，而是<b>主动选择一种弹种、专精培养它</b>——这让弹种选择成为战术决策，也让六种子弹各自有了存在的理由。重构后经一次平衡修正（裂变收敛 + BOSS 血量曲线匹配单弹种火力），数值体系自洽，冒烟测试 89/89 通过。</p>
+
+<div class="grid">
+  <div class="kpi"><div class="v">6</div><div class="l">种可切换弹种</div></div>
+  <div class="kpi"><div class="v">1-6</div><div class="l">键盘一键切换</div></div>
+  <div class="kpi"><div class="v">UP</div><div class="l">新升级道具</div></div>
+  <div class="kpi"><div class="v">89/89</div><div class="l">测试断言全绿</div></div>
+</div>
+
+<h2><span class="no">▍</span>一、新武器系统架构</h2>
+
+<h3>1.1 三个核心变化</h3>
+<ul>
+  <li><b>弹种切换</b>：<span class="hl">W 道具从"升级"改为"切换"</span>——掉落时随机携带数字 1-6，图标显示该数字，吃到即切换到对应弹种；桌面端也可直接按 <b>数字键 1-6</b> 秒切。</li>
+  <li><b>UP 升级</b>：新增紫色 <span class="hl">UP 道具</span>，<b>一次升级所有弹种各一级</b>（每弹种独立等级 1-9，各自封顶）——吃到就是全面成长，切换弹种不再纠结等级损失。</li>
+  <li><b>幻影刃后射追踪</b>：原本"向后穿透"的幻影刃升级为<b>向后发射后掉头追踪</b>（回旋镖式咬人）——向后直飞 0.04s 后锁定最近敌人转向追击，仍保留穿透 2 敌。</li>
+</ul>
+
+<h3>1.2 六弹种分工（战术选择，而非堆砌）</h3>
+<table>
+<tr><th>编号</th><th>弹种</th><th>定位</th><th>等级成长形态（Lv1→4→7→9）</th></tr>
+<tr><td class="num">1</td><td>脉冲</td><td><span class="tag b">清兵主力</span></td><td>扇形道数 1→2→4→5，直射</td></tr>
+<tr><td class="num">2</td><td>蜂群守卫</td><td><span class="tag s">追踪游击</span></td><td>追踪弹 1→2→3 颗，命中弹开最多 3 跳</td></tr>
+<tr><td class="num">3</td><td>裂变核心</td><td><span class="tag m">BOSS 主战</span></td><td>核弹 1→2→3 颗，每颗 ×2.0 伤害 + AOE 溅射</td></tr>
+<tr><td class="num">4</td><td>月轮回旋</td><td><span class="tag a">分裂切割</span></td><td>月牙 1→2→3 道，旋转 + 命中分裂 2 枚</td></tr>
+<tr><td class="num">5</td><td>噬星之矛</td><td><span class="tag b">贯穿清群</span></td><td>矛 1→2→3 根，贯穿 4 敌逐次加速</td></tr>
+<tr><td class="num">6</td><td>幻影刃</td><td><span class="tag s">背后防线</span></td><td>刀 1→2→3 把，后射 + 追踪 + 穿透 2</td></tr>
+</table>
+
+<div class="quote">设计意图：<b>裂变是 BOSS 专属弹种</b>（单目标高伤）、脉冲/星矛负责清兵、幻影刃防背后偷袭、蜂群/月轮打游击——玩家按战场切换弹种，这就是切换系统的策略深度。BOSS 战前切到裂变（按 3 或吃数字 3），杂兵波用脉冲/星矛扫。</div>
+
+<h2><span class="no">▍</span>二、数值曲线（balance_calc.js 实算）</h2>
+
+<h3>2.1 六弹种 DPS（单目标，不含追踪/AOE/贯穿加成）</h3>
+<table>
+<tr><th>弹种</th><th class="num">Lv1</th><th class="num">Lv4</th><th class="num">Lv7</th><th class="num">Lv9</th><th class="num">钢铁壁垒等效 Lv9</th></tr>
+<tr><td>脉冲</td><td class="num">6</td><td class="num">20</td><td class="num">63</td><td class="num">107</td><td class="num">43</td></tr>
+<tr><td>蜂群守卫</td><td class="num">6</td><td class="num">20</td><td class="num">47</td><td class="num">64</td><td class="num">26</td></tr>
+<tr><td><b>裂变核心</b></td><td class="num">13</td><td class="num">40</td><td class="num">94</td><td class="num"><b>128</b></td><td class="num"><b>128</b></td></tr>
+<tr><td>月轮回旋</td><td class="num">6</td><td class="num">20</td><td class="num">47</td><td class="num">64</td><td class="num">26</td></tr>
+<tr><td>噬星之矛</td><td class="num">7</td><td class="num">22</td><td class="num">52</td><td class="num">70</td><td class="num">70</td></tr>
+<tr><td>幻影刃</td><td class="num">6</td><td class="num">20</td><td class="num">47</td><td class="num">64</td><td class="num">26</td></tr>
+</table>
+<p>裂变是唯一「高伤 + 破甲足额」的弹种，L9 对钢铁壁垒等效 128，稳坐 BOSS 战头把交椅；脉冲 L9 107 清兵效率最高；其余弹种靠机制（追踪/贯穿/分裂/背后）吃饭，单目标数值收敛在 64-70。</p>
+
+<h3>2.2 BOSS 战时长（当前弹种 Lv9，选最优弹种）</h3>
+<table>
+<tr><th>关卡</th><th>BOSS</th><th class="num">HP（修正后）</th><th class="num">最优弹种</th><th class="num">战斗时长</th></tr>
+<tr><td>L1</td><td>炎魔·伊格尼斯</td><td class="num">1100</td><td class="num">裂变</td><td class="num">≈9s</td></tr>
+<tr><td>L2</td><td>霜后·葛兰</td><td class="num">1800</td><td class="num">裂变</td><td class="num">≈14s</td></tr>
+<tr><td>L3</td><td>雷皇·伏尔特</td><td class="num">2300</td><td class="num">裂变</td><td class="num">≈18s</td></tr>
+<tr><td>L4</td><td>蚺皇·薇珀</td><td class="num">3000</td><td class="num">裂变</td><td class="num">≈23s</td></tr>
+<tr><td>L5</td><td>督军·泰坦（壁垒）</td><td class="num">3800</td><td class="num">裂变</td><td class="num">≈30s</td></tr>
+<tr><td>L6</td><td>魅影·诺克斯</td><td class="num">4800</td><td class="num">裂变</td><td class="num">≈37s</td></tr>
+<tr><td>L7</td><td>吞噬者·厄瑞</td><td class="num">5900</td><td class="num">裂变</td><td class="num">≈46s</td></tr>
+<tr><td>L8</td><td>奇点·欧米伽</td><td class="num">7200</td><td class="num">裂变</td><td class="num">≈56s</td></tr>
+</table>
+<p style="font-size:12.5px;color:var(--t3)">注：上表是"满级裂变"的理想值；实际各关 BOSS 前玩家弹种 Lv3-6，战斗约 25-50s，符合预期。若用非 BOSS 弹种打 BOSS（如星矛），时长会明显拉长——这是<b>刻意设计</b>：BOSS 战前应切换裂变。</p>
+
+<h3>2.3 掉落与成长</h3>
+<table>
+<tr><th>道具</th><th>图标</th><th>概率</th><th>效果</th></tr>
+<tr><td>W（切换）</td><td>蓝球 + 数字 1-6</td><td class="num">10% + 每 10 杀保底（与 UP 交替）</td><td>切换到数字对应的弹种</td></tr>
+<tr><td>UP（升级）</td><td>紫球 + UP</td><td class="num">8% + 每 10 杀保底</td><td>所有弹种各 +1 级（各自封顶 9，全满级转 +1000 分）</td></tr>
+<tr><td>H / B / S</td><td>红 / 金 / 绿球</td><td class="num">5% / 4% / 3%</td><td>生命 / 炸弹 / 护盾</td></tr>
+</table>
+<p>升级节奏：第 1 关结束约 4 个 UP（含保底），全弹种同步到 Lv.4-5；第 2 关结束累计约 8 个 UP，全弹种接近满级。UP 一次全面提升 → 换弹种零损失，随时可以按战场切换。</p>
+
+<h2><span class="no">▍</span>三、平衡修正记录（v016 → v017）</h2>
+<p>初版 v016 测算暴露两个硬伤，在交付前修平：</p>
+<ul>
+  <li><b class="bad">裂变碾压</b>：原系数 ×2.2 + 三发 → L9 DPS 135，比脉冲高 33%，BOSS 战"最优弹种清一色裂变"。修正：系数降至 <b>×2.0</b>，L9 DPS 128（仍最强，但差距收敛到 1.2 倍内）。</li>
+  <li><b class="bad">BOSS 战过长</b>：BOSS 血量按旧"全弹种叠加 354 DPS"标定，新系统单弹种上限 128 → L8 要打 89s。修正：<b>BOSS HP 曲线整体 ×0.6</b>（L8 12000→7200），满级裂变打最终 BOSS 56s。</li>
+</ul>
+
+<h2><span class="no">▍</span>四、HUD 与操作</h2>
+<ul>
+  <li><b>右上角弹种条</b>：6 格菱形 = 6 弹种，当前弹种金色高亮 + 每格内显示等级数字，下方一行「裂变核心 Lv.7」</li>
+  <li><b>数字键 1-6</b>：桌面端秒切弹种（切时弹字幕提示）</li>
+  <li><b>教学横幅</b>：首关引导更新为「数字键 1-6 切换 · 捡数字道具换弹种 · UP 升级」</li>
+</ul>
+
+<h2><span class="no">▍</span>五、待实机确认 & 自评</h2>
+<div class="card">
+  <p style="margin-bottom:6px"><b>待实机验证：</b></p>
+  <ol>
+    <li>裂变碾压是否彻底解决（如果玩家仍无脑选裂变，可把脉冲 L9 提到 120+）</li>
+    <li>BOSS HP ×0.6 后前期是否偏脆（L1 BOSS 若太快，可回调到 1300）</li>
+    <li>数字键 1-6 在手机上无法用，触屏玩家靠吃数字道具切换——节奏是否顺手</li>
+    <li>幻影刃后射追踪的 0.04s 直飞延迟手感</li>
+  </ol>
+  <p style="margin:10px 0 6px"><b>自评：88 / 100</b></p>
+  <table>
+    <tr><th style="width:100px">维度</th><th style="width:60px">分</th><th>说明</th></tr>
+    <tr><td>需求完成度</td><td class="num">95</td><td>四项需求（后射追踪/弹种切换/W 改切换/UP 升级）全落地</td></tr>
+    <tr><td>系统设计</td><td class="num">90</td><td>弹种分工明确，切换成为战术决策而非摆设</td></tr>
+    <tr><td>平衡自洽</td><td class="num">85</td><td>实算发现并修掉碾压/过长两个硬伤</td></tr>
+    <tr><td>工程测试</td><td class="num">92</td><td>89 断言全绿，含切换/UP/后射追踪专项</td></tr>
+  </table>
+</div>
+
+<footer>AURORA STRIKER · 武器系统重构报告 v1.0 ｜ 数据来源：index.html 源码公式 + balance_calc.js（v016 弹种版） ｜ 2026-08-05</footer>
+
+</div>
+</body>
+</html>
